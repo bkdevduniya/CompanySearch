@@ -1,0 +1,902 @@
+# Project: FileSure – Intelligent Company Search Platform
+
+## 1. Project Overview
+
+Build a professional, responsive company search application for **FileSure**, designed for Chartered Accountants (CAs), lawyers, business owners, and other professionals who need to find company information quickly and accurately.
+
+The application will contain a database of 600 fictional companies provided through a CSV file.
+
+The primary objective is to build an intelligent search experience that can identify the correct company even when users:
+
+- Enter an incomplete company name.
+- Make spelling mistakes.
+- Search using a company's previous name.
+- Search using a company registration number.
+- Enter slightly incorrect company numbers.
+- Use different capitalization or punctuation.
+- Search among companies with similar names.
+
+The application should prioritize usability, search accuracy, clarity, and professional design.
+
+**Design philosophy:** Build the application as if it were going live on filesure.in tomorrow. It should feel like a production-ready financial and corporate information platform rather than a hackathon prototype.
+
+---
+
+# 2. Dataset and Data Structure
+
+Use the provided CSV file:
+
+`https://careers.filesure.in/public/data/companies.csv`
+
+The CSV contains 600 fictional company records with the following columns:
+
+| Column | Description |
+|---|---|
+| `company_number` | Unique company registration number. |
+| `name` | Current registered company name. |
+| `old_name` | Previous registered name, if available. |
+| `state` | State in which the company operates. |
+| `incorporated` | Date of incorporation. |
+| `status` | Current company status. |
+| `paid_up_capital_inr` | Paid-up capital in Indian Rupees. |
+
+### Data handling requirements
+
+1. Load the CSV data and convert it into a JSON-compatible structure that can be used directly on the frontend.
+2. Since the dataset contains only 600 records, there is no need to introduce a backend or database.
+3. Use `company_number` as the unique identifier for every company.
+4. Do not assume that company names are unique.
+5. Handle empty or null `old_name` values gracefully.
+6. Convert incorporation dates into a consistent date format for comparisons and filtering.
+7. Format paid-up capital using Indian currency formatting (INR), including appropriate comma separators.
+8. Derive the available state and status filter options from the dataset instead of hardcoding them.
+
+---
+
+# 3. Application Structure and Routing
+
+Build a single-page application with the following route:
+
+`/search`
+
+This page will contain the complete company search experience.
+
+There is no requirement for additional pages.
+
+However, company details should be displayed in a dedicated component, such as a modal or side drawer, without navigating away from the search page.
+
+---
+
+# 4. Technology Stack
+
+### Frontend
+- React.js
+- JavaScript
+- HTML5
+- CSS3
+
+You may use Tailwind CSS or a well-structured CSS module approach for styling.
+
+### Data
+- CSV file converted into JSON.
+- All filtering and searching should happen on the frontend.
+
+### Search
+- Exact matching.
+- Fuzzy matching using edit distance.
+- Debounced instant search.
+- Autocomplete/typeahead suggestions.
+
+### Deployment
+Deploy the finished application using any free hosting platform, such as:
+
+- Vercel
+- Netlify
+- GitHub Pages
+
+The application must be publicly accessible through a deployment URL.
+
+---
+
+# 5. Page Design and Layout
+
+The entire application should be contained within a single, clean, professional search interface.
+
+The visual design should follow FileSure's brand identity and resemble a modern corporate information platform.
+
+Avoid unnecessarily flashy gradients, excessive animations, decorative elements, or oversized components.
+
+Prioritize:
+- Clear visual hierarchy.
+- Professional typography.
+- Consistent spacing.
+- Subtle borders and shadows.
+- Appropriate contrast.
+- Clear labels and input states.
+- Responsive layouts.
+
+### Suggested page structure
+
+**A. Header**
+
+Include:
+- FileSure branding/logo.
+- A simple page title, such as "Company Search".
+- A short description explaining the purpose of the search.
+
+**B. Search section**
+
+Include:
+- A prominent search input.
+- Search icon.
+- Clear/reset functionality.
+- Autocomplete suggestions.
+- A short helper text explaining searchable fields.
+
+Suggested placeholder:
+
+"Search by company name, previous name or CIN (e.g. Infosys or U12345DL2020PTC123456)"
+
+The search input should be the primary visual element of the page.
+
+**C. Filters section**
+
+Include all the filters described in Section 6.
+
+**D. Results section**
+
+Display:
+- Number of matching companies.
+- Active filter indicators.
+- Company result cards.
+- Empty states and search suggestions when appropriate.
+
+**E. Company details**
+
+Display the complete information of a selected company in a dedicated modal or side drawer.
+
+---
+
+# 6. Search and Filtering Functionality
+
+The search page must support three types of filtering.
+
+### A. Search query
+
+Provide one search input that searches across these three fields:
+
+1. `name`
+2. `old_name`
+3. `company_number`
+
+Users should be able to search using any of these fields without selecting a search category.
+
+### B. Exact filters
+
+Implement dropdown-based filters for:
+
+**State**
+
+Use all unique state values available in the dataset.
+
+**Company Status**
+
+Use all unique status values available in the dataset.
+
+The status values in the provided dataset include:
+- Active
+- Strike Off
+- Amalgamated
+- Under Liquidation
+
+Allow users to select one value at a time, with an option to clear the filter.
+
+### C. Range-based filters
+
+**Date of Incorporation**
+
+Provide:
+- From date.
+- To date.
+
+Filter companies whose incorporation dates fall within the selected inclusive date range.
+
+**Paid-up Capital**
+
+Provide:
+- Minimum capital.
+- Maximum capital.
+
+Both values should be entered in INR.
+
+Allow users to filter companies whose paid-up capital falls within the specified range.
+
+### Filter behavior
+
+All filters must be applied before executing the search-matching algorithm.
+
+The filtering pipeline should work as follows:
+
+1. Start with the complete company dataset.
+2. Apply the selected state filter.
+3. Apply the selected company status filter.
+4. Apply the incorporation date range.
+5. Apply the paid-up capital range.
+6. Execute the search algorithm against the remaining companies.
+
+Only companies satisfying all active filters should participate in the search.
+
+All filters must work independently and in combination.
+
+Provide a clear-all-filters option.
+
+Also display active filters as removable chips so users can easily understand and modify their current search criteria.
+
+Validate range inputs:
+- Minimum date must not be greater than maximum date.
+- Minimum capital must not exceed maximum capital.
+- Invalid ranges should produce clear validation messages.
+- Empty range values should not restrict the results.
+
+---
+
+# 7. Intelligent Search Algorithm
+
+This is the most important functionality of the application.
+
+Implement a combined search strategy consisting of:
+
+1. Exact matching.
+2. Fuzzy matching.
+3. Zero-results fallback suggestions.
+
+The search algorithm must operate only on the companies remaining after filters have been applied.
+
+## Step 1: Query Normalization
+
+Before matching, normalize the search query and company fields.
+
+Normalization should include:
+- Converting text to lowercase.
+- Trimming leading and trailing whitespace.
+- Removing unnecessary repeated whitespace.
+- Normalizing punctuation and special characters where appropriate.
+- Keeping company numbers comparable without losing their alphanumeric structure.
+
+This should ensure that capitalization and minor formatting differences do not negatively affect search accuracy.
+
+## Step 2: Exact Matching
+
+Search the normalized query against:
+
+- `company_number`
+- `name`
+- `old_name`
+
+If an exact match is found in any of these fields, display the matching company records directly.
+
+Important considerations:
+- Company number matches should receive the highest priority.
+- If multiple companies share the same company name, display all matching records.
+- Do not discard records simply because their names are identical.
+- If an exact match is found, do not unnecessarily mix fuzzy results into the result list.
+
+For autocomplete, partial company names and company numbers should also be supported.
+
+## Step 3: Fuzzy Matching
+
+If no exact match is found, perform fuzzy matching against all three searchable fields.
+
+Use Levenshtein distance or Damerau-Levenshtein distance to calculate similarity.
+
+The similarity percentage should be calculated using a normalized edit-distance formula:
+
+`Similarity = (1 - Edit Distance / Maximum String Length) × 100`
+
+Handle empty strings safely.
+
+For each company, calculate:
+
+- Similarity between query and `name`.
+- Similarity between query and `old_name`, if available.
+- Similarity between query and `company_number`.
+
+The final fuzzy score of a company should be the maximum similarity score among its three searchable fields.
+
+`Final Score = max(Name Score, Old Name Score, Company Number Score)`
+
+### Result selection
+
+- Consider companies with a final fuzzy score greater than or equal to 70%.
+- Sort eligible companies in descending order of their fuzzy scores.
+- Display the most relevant matches first.
+- Display the matching percentage where appropriate.
+
+### Tie-breaking strategy
+
+When two or more companies have identical fuzzy scores, apply the following sorting rules:
+
+1. Higher `paid_up_capital_inr` should appear first.
+2. If capital is also equal, the company with the earlier incorporation date should appear first.
+3. If all these values are equal, preserve both companies without arbitrarily removing either.
+
+These rules should be applied consistently.
+
+## Step 4: Zero-Results Fallback
+
+If no exact matches or fuzzy matches above the 70% threshold are found, do not simply display an empty results section.
+
+Instead, implement a suggestion-based fallback.
+
+Requirements:
+
+1. Calculate fuzzy similarity scores for all companies remaining after filters.
+2. Sort companies by their similarity scores using the same tie-breaking rules.
+3. Select the top 3–5 companies, irrespective of their similarity scores.
+4. Display their company names as alternative search suggestions.
+
+Suggested heading:
+
+"Couldn't find an exact match. Did you mean one of these?"
+
+Each suggestion should be clickable.
+
+When clicked:
+- Populate the search input with the selected company's name.
+- Execute a new search.
+- Display the relevant company result.
+
+Do not present low-confidence suggestions as confirmed matches. Clearly distinguish suggestions from actual search results.
+
+If the filtered dataset is empty, explain that no companies satisfy the selected filters and suggest removing or changing filters.
+
+---
+
+# 8. Instant Search, Debouncing and Autocomplete
+
+Implement a responsive instant-search experience.
+
+### Debouncing
+
+- Search should update automatically as the user types.
+- Use a debounce delay of approximately 250–350 milliseconds.
+- Avoid executing the complete search algorithm on every individual keystroke.
+- Clear previous pending searches when a new query is entered.
+
+### Autocomplete / Typeahead
+
+Show a dropdown below the search input while the user is typing.
+
+The dropdown should:
+- Display relevant company suggestions.
+- Include company names and company numbers.
+- Show previous names where available.
+- Highlight the matching portion of the text.
+- Support keyboard navigation.
+- Allow users to select suggestions using mouse or keyboard.
+- Close appropriately when the user clicks outside the dropdown or presses Escape.
+
+Do not let the autocomplete dropdown obstruct the main search interface.
+
+Autocomplete should be useful even for incomplete queries.
+
+### Empty query behavior
+
+When the search input is empty:
+- Do not execute fuzzy matching.
+- Display a helpful initial state.
+- Show a short explanation of how to search.
+- Optionally display a small selection of recently searched or sample companies.
+
+Do not show arbitrary fuzzy suggestions when there is no query.
+
+---
+
+# 9. Search Result Cards
+
+Create a separate reusable component:
+
+`CompanyCard.jsx`
+
+Each company card should provide enough information to distinguish similar companies without overwhelming the user.
+
+### Information displayed on the card
+
+1. Company name.
+2. Company registration number.
+3. Previous company name, if available.
+4. Incorporation date.
+5. Company status.
+6. State.
+7. Paid-up capital.
+8. Fuzzy matching score, when applicable.
+
+Use a clear visual hierarchy.
+
+For example:
+- Company name as the primary heading.
+- Registration number as secondary information.
+- Status as a small, appropriately colored badge.
+- Incorporation date and state as supporting metadata.
+- Paid-up capital as a clearly formatted financial value.
+
+### Highlighting matching fields
+
+This is an important requirement.
+
+When a company appears through fuzzy matching, highlight the field that produced its highest similarity score.
+
+Examples:
+
+- If `name` produced the highest score, highlight the relevant matching text in the company name.
+- If `old_name` produced the highest score, highlight the previous company name.
+- If `company_number` produced the highest score, highlight the matching portion of the company number.
+
+Display a subtle indicator explaining the match, such as:
+
+"Matched against previous company name"
+
+This should help users understand why a particular company appeared in their results.
+
+If multiple fields have the same highest score, highlight all relevant fields.
+
+For exact matches, clearly identify whether the match occurred against the company name, previous name, or company number.
+
+### Card interaction
+
+Clicking a company card should open its complete details in the dedicated details component.
+
+Use subtle hover and focus states to indicate that the card is interactive.
+
+---
+
+# 10. Company Details Component
+
+Create a separate reusable component:
+
+`CompanyDetails.jsx`
+
+Display the complete information of the selected company.
+
+The details should include:
+
+| Field | Information |
+|---|---|
+| Company Name | Current registered name |
+| Company Number | Unique registration number |
+| Previous Name | Old registered name, if available |
+| State | State |
+| Incorporation Date | Full incorporation date |
+| Company Status | Current status |
+| Paid-up Capital | Amount in INR |
+
+### UI requirements
+
+- Display the company name prominently.
+- Include the registration number near the company name.
+- Use clear labels for every field.
+- Format capital in Indian currency notation.
+- Handle unavailable previous names gracefully.
+- Provide an obvious close button.
+- Support closing through Escape and appropriate backdrop interaction.
+- On mobile, display the details in a full-screen drawer or appropriately sized modal.
+
+The details component should not navigate away from `/search`.
+
+---
+
+# 11. First-Time User Walkthrough
+
+Implement a lightweight interactive onboarding walkthrough.
+
+The walkthrough should appear when a user visits the search page for the first time.
+
+It should introduce the following elements:
+
+**Step 1: Search Bar**
+
+Explain that users can search using:
+- Company name.
+- Previous company name.
+- Company registration number.
+
+**Step 2: Filters**
+
+Explain the available state, status, incorporation date, and paid-up capital filters.
+
+**Step 3: Search Results**
+
+Explain how exact matches and fuzzy matches are displayed.
+
+**Step 4: Company Details**
+
+Show users how to open a company card to view complete company information.
+
+### Walkthrough behavior
+
+- Provide Next, Back, Skip, and Finish actions.
+- Highlight the relevant UI element at each step.
+- Ensure the walkthrough works on mobile and desktop.
+- Do not make the walkthrough mandatory.
+- Allow users to reopen it through a clearly visible Help or Guide option.
+- Remember completion so that it does not repeatedly appear on every visit.
+
+Keep the walkthrough short and unobtrusive.
+
+---
+
+# 12. Empty States and Edge Cases
+
+The application must handle different input and result scenarios gracefully.
+
+### A. Initial state
+
+When no search query or filters are applied:
+
+- Show a clear welcome message.
+- Explain what users can search for.
+- Display example search queries.
+- Make the search bar the primary focus.
+
+### B. No exact match
+
+Proceed to fuzzy matching automatically.
+
+### C. No fuzzy matches above the threshold
+
+Display the top 3–5 alternative company suggestions.
+
+### D. No companies after filtering
+
+Display a message explaining that no companies match the selected filters.
+
+Provide a clear-all-filters action.
+
+### E. Very long search input
+
+Handle extremely long queries gracefully.
+
+- Prevent layout overflow.
+- Avoid performance issues.
+- Do not allow malformed input to crash the application.
+- Apply a reasonable input-length limit with clear feedback if necessary.
+
+### F. Special characters and whitespace
+
+Handle:
+- Leading/trailing spaces.
+- Multiple spaces.
+- Punctuation.
+- Mixed capitalization.
+- Alphanumeric company numbers.
+
+### G. Missing old names
+
+Do not display empty placeholders or confusing `null` values.
+
+Simply omit the old-name field or show an appropriate "No previous name recorded" label in the details view.
+
+### H. Invalid filter values
+
+Display understandable validation messages instead of silently producing incorrect results.
+
+### I. No query with filters
+
+When filters are applied but the search input is empty, display all companies satisfying the selected filters, with an appropriate result count.
+
+---
+
+# 13. Additional Functional Enhancements
+
+Implement the following features where they improve usability without making the interface unnecessarily complicated.
+
+### A. Result count
+
+Display the total number of companies matching the current search and filters.
+
+Examples:
+
+- "12 companies found"
+- "3 matching companies"
+- "No matching companies found"
+
+### B. Sorting
+
+Provide a simple sorting control:
+
+- Most relevant (default).
+- Company name (A–Z).
+- Highest paid-up capital.
+- Earliest incorporation date.
+- Latest incorporation date.
+
+When sorting by relevance, preserve the fuzzy score and tie-breaking rules.
+
+### C. Active search feedback
+
+Make it clear whether the results are:
+- Exact matches.
+- Fuzzy matches.
+- Alternative suggestions.
+- Filter-only results.
+
+### D. Clear search
+
+Provide a convenient way to clear the search input without removing active filters.
+
+### E. Responsive filter controls
+
+On desktop, filters can be displayed in a horizontal arrangement or a dedicated sidebar.
+
+On mobile, use a compact collapsible filter panel or bottom sheet.
+
+Ensure that active filters remain visible and easy to remove.
+
+---
+
+# 14. React Component Structure
+
+Keep the code modular, readable, and maintainable.
+
+Suggested project structure:
+
+```text
+src/
+│
+├── components/
+│   ├── Header.jsx
+│   ├── SearchBar.jsx
+│   ├── Autocomplete.jsx
+│   ├── FilterPanel.jsx
+│   ├── ActiveFilters.jsx
+│   ├── CompanyCard.jsx
+│   ├── CompanyDetails.jsx
+│   ├── SearchResults.jsx
+│   ├── EmptyState.jsx
+│   └── OnboardingTour.jsx
+│
+├── data/
+│   └── companies.json
+│
+├── utils/
+│   ├── normalize.js
+│   ├── fuzzySearch.js
+│   ├── searchCompanies.js
+│   └── filterCompanies.js
+│
+├── App.jsx
+├── main.jsx
+└── index.css
+```
+
+### Component responsibilities
+
+**App.jsx**
+
+- Main application container.
+- Manage search query and filter states.
+- Coordinate filtering and searching.
+- Manage selected company and details modal.
+- Manage onboarding walkthrough.
+- Render the complete search page.
+
+**SearchBar.jsx**
+
+- Search input.
+- Debouncing.
+- Autocomplete integration.
+- Clear search functionality.
+
+**FilterPanel.jsx**
+
+- State filter.
+- Status filter.
+- Incorporation date range.
+- Paid-up capital range.
+
+**CompanyCard.jsx**
+
+- Display summarized company information.
+- Highlight matching fields.
+- Display matching score and match type.
+- Handle selection of a company.
+
+**CompanyDetails.jsx**
+
+- Display complete company information.
+- Handle modal/drawer interactions.
+
+**SearchResults.jsx**
+
+- Display result counts.
+- Display matching companies.
+- Handle sorting and empty states.
+
+**OnboardingTour.jsx**
+
+- Manage first-time user walkthrough.
+
+**Utility functions**
+
+Keep the filtering, normalization, and fuzzy-matching logic separate from the UI components.
+
+Avoid placing the entire search algorithm inside `App.jsx`.
+
+---
+
+# 15. Performance and Code Quality
+
+Although the dataset contains only 600 records, implement the application efficiently.
+
+Requirements:
+
+- Use memoization where appropriate to avoid unnecessary recalculations.
+- Use debouncing for search input.
+- Avoid unnecessary component re-renders.
+- Keep search and filtering logic independent of UI rendering.
+- Use stable company identifiers as React keys.
+- Avoid unnecessary external dependencies.
+- Write reusable functions.
+- Maintain a clean and understandable project structure.
+- Handle CSV parsing and data-loading errors gracefully.
+
+The search functionality should remain responsive while users type and modify filters.
+
+---
+
+# 16. UI/UX and Visual Design Expectations
+
+Design quality is equally important as functionality.
+
+The application should look like a professional corporate product suitable for financial and legal professionals.
+
+### Visual direction
+
+- Clean and minimal interface.
+- Professional color palette consistent with FileSure branding.
+- Neutral backgrounds.
+- Carefully selected primary and secondary colors.
+- Subtle shadows and borders.
+- Consistent spacing and typography.
+- Properly designed input fields, dropdowns, badges, and buttons.
+- Restrained animations and transitions.
+
+Avoid:
+- Excessive gradients.
+- Unnecessary glowing effects.
+- Overly rounded components everywhere.
+- Excessive animations.
+- Cluttered layouts.
+- Large decorative illustrations.
+- Unnecessary information on company cards.
+
+### Desktop experience
+
+Use the available screen space effectively.
+
+The search bar and filters should be easy to locate, while company results should be readable and well-organized.
+
+### Mobile experience
+
+Ensure:
+- No horizontal overflow.
+- Search input fits the screen.
+- Filters are easily accessible.
+- Cards stack vertically.
+- Details are readable without excessive scrolling.
+- Dropdowns and modals remain usable.
+- Touch targets are sufficiently large.
+
+### Accessibility
+
+- Use semantic HTML.
+- Provide appropriate labels for all form controls.
+- Support keyboard navigation.
+- Ensure sufficient color contrast.
+- Provide visible focus indicators.
+- Use accessible modal behavior and screen-reader-friendly status messages.
+
+---
+
+# 17. Testing and Acceptance Criteria
+
+Before considering the project complete, verify the following scenarios.
+
+### Search tests
+
+1. Search using an exact company name.
+2. Search using a previous company name.
+3. Search using an exact company number.
+4. Search using a company name with one spelling mistake.
+5. Search using multiple spelling mistakes.
+6. Search using a partial company name.
+7. Search using an incorrectly entered company number.
+8. Search using uppercase and lowercase variations.
+9. Search with leading and trailing spaces.
+10. Search for a company with no previous name.
+11. Search where multiple companies share the same name.
+
+### Filtering tests
+
+1. Filter by state.
+2. Filter by company status.
+3. Filter by incorporation date.
+4. Filter by minimum paid-up capital.
+5. Filter by maximum paid-up capital.
+6. Combine multiple filters.
+7. Search after applying filters.
+8. Clear individual filters.
+9. Clear all filters.
+10. Verify invalid range handling.
+
+### Search algorithm tests
+
+1. Exact matches must take precedence over fuzzy matches.
+2. Fuzzy matching must use the maximum score across the three searchable fields.
+3. Only fuzzy matches scoring at least 70% should appear as confirmed matches.
+4. Ties must be resolved using paid-up capital and incorporation date.
+5. Zero-results fallback must display 3–5 suggestions when candidates are available.
+6. Suggestions must be clickable and trigger a new search.
+7. The correct matching field must be highlighted.
+8. Duplicate company names must not cause records to disappear.
+
+### UI tests
+
+1. Empty initial search state.
+2. No-results state.
+3. Very long input.
+4. Mobile layout.
+5. Desktop layout.
+6. Autocomplete keyboard navigation.
+7. Company details modal.
+8. First-time walkthrough.
+9. Walkthrough skip and restart.
+10. Invalid filter inputs.
+
+---
+
+# 18. Final Deliverables
+
+Complete the following deliverables:
+
+1. A fully functional React application.
+2. A clean, modular, maintainable codebase.
+3. The provided 600-company dataset integrated into the frontend.
+4. Exact and fuzzy search functionality.
+5. All four filter categories.
+6. Autocomplete and debounced instant search.
+7. Search-result highlighting.
+8. Zero-results fallback suggestions.
+9. Company details modal/drawer.
+10. First-time user walkthrough.
+11. Fully responsive desktop and mobile UI.
+12. A publicly accessible deployment URL.
+
+Also provide:
+
+- The GitHub repository link, if available.
+- The live deployment URL.
+- A brief explanation of the search algorithm and fuzzy-scoring approach.
+- Instructions for running the application locally.
+
+---
+
+# 19. Implementation Instructions
+
+Follow these instructions throughout development:
+
+1. First, inspect the provided CSV and understand its structure and data.
+2. Establish the application architecture and implement the search/filtering logic.
+3. Build the UI using reusable React components.
+4. Implement exact matching, fuzzy matching, tie-breaking, and fallback suggestions.
+5. Integrate the search logic with the UI.
+6. Implement the autocomplete and onboarding experience.
+7. Ensure that all empty states, edge cases, and validation scenarios work correctly.
+8. Refine the visual design for desktop and mobile.
+9. Run the application and test the acceptance criteria.
+10. Fix any functional or visual issues before deployment.
+11. Deploy the completed application and provide the live URL.
+
+**Important:** Do not compromise functionality for visual design or visual design for functionality. Both are equally important.
+
+Do not build a generic search page. Build a polished, production-quality company discovery experience that makes finding the correct company fast, intuitive, and reliable for FileSure's target users.
