@@ -214,7 +214,6 @@ export default function App() {
       <section className="search-hero">
         <div className="search-hero-inner">
           <div className="search-hero-heading">
-            <h1 className="search-hero-title">Company Search</h1>
             <p className="search-hero-desc">
               Look up Indian company records by current name, previous name, or CIN. Typo-tolerant
               matching and precise filters help CAs, lawyers, and founders identify the right entity.
