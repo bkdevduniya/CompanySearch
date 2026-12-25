@@ -44,3 +44,4 @@ Source: [companies.csv](https://careers.filesure.in/public/data/companies.csv) (
 ## Stack
 
 React 19, Vite, CSS design system (FileSure navy/teal), no backend.
+# CompanySearch
