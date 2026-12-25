@@ -21,10 +21,10 @@ export default function Header({ totalCompanies, onStartTour }) {
                 <circle cx="17.5" cy="17.5" r="2.6" fill="#2DD4BF" />
               </svg>
             </span>
-            <span>FileSure</span>
+            <span>CompanySearch</span>
           </a>
-          <span className="brand-divider" aria-hidden="true" />
-          <span className="brand-subtitle">Company Intelligence</span>
+          {/* <span className="brand-divider" aria-hidden="true" />
+          <span className="brand-subtitle">Company Intelligence</span> */}
         </div>
 
         <div className="header-actions">
