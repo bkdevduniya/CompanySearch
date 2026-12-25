@@ -28,10 +28,10 @@ export default function Header({ totalCompanies, onStartTour }) {
         </div>
 
         <div className="header-actions">
-          <div className="dataset-pill" title="Companies indexed in the search directory">
+          {/* <div className="dataset-pill" title="Companies indexed in the search directory">
             <span className="dataset-pill-dot" aria-hidden="true" />
             <span>{totalCompanies.toLocaleString('en-IN')} records indexed</span>
-          </div>
+          </div> */}
           <button
             type="button"
             className="btn-ghost"
