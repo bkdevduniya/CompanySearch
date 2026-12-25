@@ -65,8 +65,7 @@ export default function SearchResults({
           <h2 className="welcome-title">Find any company in seconds</h2>
           <p className="welcome-desc">
             Enter a current company name, a previous registered name, or a 21-character CIN above.
-            Exact matches are prioritized; typos are automatically resolved using edit-distance
-            matching.
+            Exact matches are prioritized, typos are automatically resolved.
           </p>
           <div className="example-queries-grid" aria-label="Example searches">
             {EXAMPLE_QUERIES.map((ex) => (
